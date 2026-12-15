@@ -22,12 +22,12 @@ import (
 )
 
 type Config struct {
-	BotToken          string
-	AdminID           int64
-	GeminiAPIKey      string
-	DatabaseURL       string
-	SourceChannelURL  string
-	Port              string
+	BotToken         string
+	AdminID          int64
+	GeminiAPIKey     string
+	DatabaseURL      string
+	SourceChannelURL string
+	Port             string
 }
 
 type Question struct {
@@ -71,33 +71,33 @@ type QuizSession struct {
 }
 
 type AdminUploadState struct {
-	Step         string // waiting_subject_name | waiting_exam_count | waiting_file
-	SubjectName  string
-	ExamCount    int
+	Step        string // waiting_subject_name | waiting_exam_count | waiting_file
+	SubjectName string
+	ExamCount   int
 }
 
 type UserFlowState struct {
-	Action string // waiting_subject_for_level
+	Action    string // waiting_subject_for_level
 	SubjectID int
 }
 
 type BotApp struct {
-	cfg          Config
-	db           *sql.DB
-	httpClient   *http.Client
-	mu           sync.Mutex
-	adminStates  map[int64]*AdminUploadState
-	userStates   map[int64]*UserFlowState
-	pollToSess   map[string]int64
-	msgToSess    map[string]int64 // "chatID:msgID" -> sessionID
+	cfg         Config
+	db          *sql.DB
+	httpClient  *http.Client
+	mu          sync.Mutex
+	adminStates map[int64]*AdminUploadState
+	userStates  map[int64]*UserFlowState
+	pollToSess  map[string]int64
+	msgToSess   map[string]int64 // "chatID:msgID" -> sessionID
 }
 
 // Telegram API structures
 type TGUpdate struct {
-	UpdateID      int            `json:"update_id"`
-	Message       *TGMessage     `json:"message"`
-	CallbackQuery *TGCallback    `json:"callback_query"`
-	PollAnswer    *TGPollAnswer  `json:"poll_answer"`
+	UpdateID      int           `json:"update_id"`
+	Message       *TGMessage    `json:"message"`
+	CallbackQuery *TGCallback   `json:"callback_query"`
+	PollAnswer    *TGPollAnswer `json:"poll_answer"`
 }
 
 type TGUser struct {
@@ -765,7 +765,6 @@ func (a *BotApp) loadSession(sessID int64) (*QuizSession, error) {
 }
 
 func (a *BotApp) saveSession(s *QuizSession) error {
-	qJSON, _ := json.Marshal(s.QuestionIDs)
 	wrongJSON, _ := json.Marshal(s.WrongIDs)
 	_, err := a.db.Exec(`
 		UPDATE sessions
@@ -1450,14 +1449,14 @@ func (a *BotApp) sendText(chatID int64, text string, markup *InlineKeyboardMarku
 func (a *BotApp) sendQuizPoll(chatID int64, question string, options []string, correctIdx int, explanation string, markup *InlineKeyboardMarkup) (string, int, error) {
 	url := fmt.Sprintf("[https://api.telegram.org/bot%s/sendPoll](https://api.telegram.org/bot%s/sendPoll)", a.cfg.BotToken)
 	payload := map[string]any{
-		"chat_id":                 chatID,
-		"question":                runeTruncate(question, 290),
-		"options":                 options,
-		"type":                    "quiz",
-		"correct_option_id":       correctIdx,
-		"explanation":             runeTruncate(explanation, 195),
-		"is_anonymous":            false,
-		"disable_notification":      true,
+		"chat_id":              chatID,
+		"question":             runeTruncate(question, 290),
+		"options":              options,
+		"type":                 "quiz",
+		"correct_option_id":    correctIdx,
+		"explanation":          runeTruncate(explanation, 195),
+		"is_anonymous":         false,
+		"disable_notification": true,
 	}
 	if markup != nil {
 		payload["reply_markup"] = markup
